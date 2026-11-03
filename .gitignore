@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated preview registry (rebuilt by predev/prebuild/prelint)
+/previews/index.generated.ts
+
+!.env.example

@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# quillon-previews
 
-## Getting Started
+One-page preview websites for local businesses, one config file each, served at
+`https://preview.quillonbuilds.com/<slug>`. Separate from the agency site
+(`k2Stonie/quillonbuilds`).
 
-First, run the development server:
+Next.js 16 (App Router, TypeScript) · Tailwind 4 · shadcn/ui · zod. Every page is
+statically generated and never indexed.
+
+## Content rules
+
+These are enforced in code (`lib/schema.ts`, `lib/validate.ts`):
+
+- **Never invent facts:** no made-up stats, years in business, licenses, awards or
+  testimonials. Use only what the business has published itself.
+- **Missing info shows as a visible chip,** like `[Add your license #]`. Leave the
+  field out instead of guessing.
+- **Reviews only render when real.** Each review needs `author` and a public
+  `sourceUrl`, or the build fails. Stars only show when the review has a `rating`.
+- **Template text can't ship.** A preview that still contains `PLACEHOLDER` or
+  `example.com` fails the build.
+
+## Add a preview
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run new acme-roofing          # copies previews/_example.ts → previews/acme-roofing.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Open `previews/acme-roofing.ts`. For each field, either put in real info from
+   the business or delete the field (optional fields and empty arrays become
+   placeholder chips).
+2. Put the logo and photos in `public/previews/acme-roofing/` and reference them as
+   `/previews/acme-roofing/logo.png`. Remote `https://` image URLs also work.
+3. Run `npm run check` to validate every config in about a second, then `npm run dev`
+   and open http://localhost:3000/acme-roofing.
+4. Commit and push. Vercel deploys, and the page is live at
+   `https://preview.quillonbuilds.com/acme-roofing`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To view the blank template locally, run `PREVIEW_INCLUDE_EXAMPLE=1 npm run dev` and
+open `/_example`. Its example images won't load, which is expected.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Config fields
 
-## Learn More
+| Field | Required | Notes |
+| --- | --- | --- |
+| `slug` | yes | Must match the file name |
+| `businessName`, `trade`, `city` | yes | `city` is the home base, e.g. "Keller, TX" |
+| `phone` | yes | `{ display: "(817) 555-0100", tel: "+18175550100" }` |
+| `colors` | yes | `{ primary, accent }` as hex. Text color on `primary` is picked automatically |
+| `email`, `about`, `hours`, `logoUrl` | no | Missing → chip (logo: no chip, name shows) |
+| `serviceArea`, `services`, `photos` | no | Empty → chip. First photo is the hero image |
+| `reviews` | no | `{ quote, author, source, sourceUrl, rating? }`. Empty → section hidden |
+| `claimUrl` | no | Stripe Payment Link for this business. Default: `NEXT_PUBLIC_CLAIM_URL` |
+| `placeholders` | no | Extra chips, e.g. `["license #", "insurance info"]` → `[Add your license #]` |
 
-To learn more about Next.js, take a look at the following resources:
+The claim link gets `?client_reference_id=<slug>` added when it's a Stripe link, so
+the Stripe payment shows which preview was claimed.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Take a preview down
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Delete `previews/<slug>.ts` (and `public/previews/<slug>/`), commit, push. The URL
+returns 404 after the deploy.
 
-## Deploy on Vercel
+## Deploy (one time)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Create the repo `k2Stonie/quillon-previews` on GitHub and push this code.
+2. In Vercel: **Add New → Project**, import `quillon-previews`. The defaults
+   (Next.js, `npm run build`) are correct.
+3. In **Settings → Environment Variables**, set `NEXT_PUBLIC_CLAIM_URL` to the $800
+   "Prebuilt Website" Stripe Payment Link. Do not set `PREVIEW_INCLUDE_EXAMPLE`.
+4. In **Settings → Domains**, add `preview.quillonbuilds.com`.
+5. At your DNS provider, add a CNAME record from `preview` to `cname.vercel-dns.com`.
+   Vercel issues the HTTPS certificate automatically.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Vercel's Hobby plan is for non-commercial use
+(https://vercel.com/docs/plans/hobby). Move this project to Pro once previews are
+bringing in paying clients.
+
+## Noindex
+
+- `robots: { index: false, follow: false }` in metadata (`app/layout.tsx`, `app/[slug]/page.tsx`)
+- `X-Robots-Tag: noindex, nofollow` on every response (`next.config.ts`)
+- `/robots.txt` disallows everything (`app/robots.ts`). There is no sitemap.
+- `/` is a bare page that lists nothing.
+
+## How it works
+
+- `scripts/gen-registry.mjs` writes `previews/index.generated.ts` (git-ignored),
+  which imports every config. It runs automatically before `dev`, `build` and `lint`.
+- `lib/previews.ts` validates every config with zod at build time.
+  `app/[slug]/page.tsx` uses `generateStaticParams` with `dynamicParams = false`, so
+  unknown slugs 404 and nothing renders at request time.
+- Files starting with `_` are templates: validated, never published.
+
+## Design and performance
+
+- 21st.dev components, adapted by hand (the registry isn't reachable from the build
+  container), with credits in each file: `components/ui/hero-section.tsx`
+  (n38693842/hero-section-1), `components/ui/testimonial.tsx` (ncdai/testimonial-2),
+  `components/ui/cta-section.tsx` + `button.tsx` (shadcndesign/cta-section-1).
+  To pull a newer version: `npx shadcn@latest add "https://21st.dev/r/<author>/<name>"`.
+- No client components: the page ships no JS of its own, only the Next.js runtime.
+- Motion is one 8px hero rise (transform only, text is never hidden), applied with
+  `motion-safe:`. Under `prefers-reduced-motion` every animation and transition is off.
+- `next/font` (Archivo, `display: optional`), `next/image`, inlined CSS.
+- Local Lighthouse (mobile, simulated): performance 92–96, accessibility 100,
+  best practices 100.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run new <slug>` | New preview from the template |
+| `npm run check` | Validate all configs |
+| `npm run dev` | Local dev server |
+| `npm run lint` | ESLint |
+| `npm run build` | Validate configs, then production build |
