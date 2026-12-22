@@ -101,8 +101,26 @@ comments so you can check them before copying.
 ## Hero video
 
 Without a video, the hero photo slowly pans and zooms (CSS only, off under reduced
-motion), so it reads as moving. To use a real clip, such as one made from a listing
-photo with an image-to-video tool, put a short muted mp4 in `public/previews/<slug>/`:
+motion), so it reads as moving.
+
+To make a real clip from one of the business's photos with Google's video model
+(Gemini Omni Flash, in the Gemini API):
+
+```bash
+GEMINI_API_KEY=... npm run video -- acme-roofing                 # uses public/previews/acme-roofing/google-1.jpg
+GEMINI_API_KEY=... npm run video -- acme-roofing path/to/photo.jpg
+```
+
+- **Key:** create one at https://aistudio.google.com/apikey on a project with billing
+  turned on. Google bills per clip; check the Gemini API pricing page.
+- The prompt only moves the camera and adds natural motion, and tells the model not
+  to add people, vehicles, logos or text. **Watch every clip before using it.** Drop
+  any that changed the scene, so the page never shows work the business didn't do.
+- If `ffmpeg` is installed, the audio track is removed and the file compressed.
+- Set `VIDEO_MODEL` to use a different model id.
+
+The script prints the line to add. Or add your own clip by hand, as a short muted
+mp4 in `public/previews/<slug>/`:
 
 ```ts
 heroVideo: { src: "/previews/acme/hero.mp4", poster: { src: "/previews/acme/google-1.jpg", alt: "…", credit: "Photo: … via Google" } },
@@ -170,6 +188,7 @@ bringing in paying clients.
 | `npm run new <slug>` | New preview from the template |
 | `npm run check` | Validate all configs |
 | `npm run photos -- <slug> "<name, city>"` | Pull Google listing photos + facts |
+| `npm run video -- <slug> [photo]` | Make a hero clip from a photo (Gemini API) |
 | `npm run dev` | Local dev server |
 | `npm run lint` | ESLint |
 | `npm run build` | Validate configs, then production build |
