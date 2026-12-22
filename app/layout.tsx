@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Fraunces } from "next/font/google";
 import "./globals.css";
+
+const display = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  display: "optional",
+});
 
 const sans = Archivo({
   variable: "--font-sans",
@@ -24,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} antialiased`}>
+    <html lang="en" className={`${sans.variable} ${display.variable} antialiased`}>
       <body className="min-h-dvh font-sans">{children}</body>
     </html>
   );

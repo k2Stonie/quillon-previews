@@ -19,8 +19,10 @@ import { z } from "zod";
 const image = z.object({
   src: z.string().min(1),
   alt: z.string().trim().min(1, "every photo needs alt text"),
-  /** Shown on the photo, e.g. "Photo: Nick R. via Google". Required by Google for listing photos. */
+  /** Small credit shown on the photo, e.g. "Stock photo: Jane Doe (Pexels)". */
   credit: z.string().trim().min(1).optional(),
+  /** true for stock photos. They never appear under "Recent work". */
+  stock: z.boolean().default(false),
 });
 
 const hexColor = z
@@ -73,6 +75,37 @@ export const previewSchema = z.object({
   }),
   /** Owner's first name if they use it publicly ("Ask for Nick"). Personalizes headings. */
   ownerFirstName: z.string().trim().min(1).optional(),
+  /**
+   * Big hero headline, ideally the business's own line ("Remodeling done right
+   * by a family business in Keller."). Default: "<trade> in <town>".
+   */
+  headline: z.string().trim().min(1).optional(),
+  /** Optional personal section headings, in plain words. No claims you can't back up. */
+  headings: z
+    .object({
+      services: z.string().trim().min(1).optional(),
+      reviews: z.string().trim().min(1).optional(),
+      why: z.string().trim().min(1).optional(),
+      quote: z.string().trim().min(1).optional(),
+    })
+    .default({}),
+  /**
+   * One signature service, shown as its own full-bleed section. Pick the job
+   * their reviews talk about most. `reviewAuthors` pulls those reviews' quotes
+   * (must match authors in `reviews`); `points` are what the job includes, from
+   * their own site.
+   */
+  feature: z
+    .object({
+      service: z.string().trim().min(1),
+      title: z.string().trim().min(1),
+      body: z.string().trim().min(1).optional(),
+      points: z.array(z.string().trim().min(1)).default([]),
+      reviewAuthors: z.array(z.string().trim().min(1)).default([]),
+    })
+    .optional(),
+  /** Who signs the about text when it is the owner's own words, e.g. "Dale Couch, owner". */
+  aboutSignature: z.string().trim().min(1).optional(),
   /** Their own one-line pitch, from their site or listing. Optional. */
   tagline: z.string().trim().min(1).optional(),
   /**

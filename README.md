@@ -62,6 +62,11 @@ open `/_example`. Its example images won't load, which is expected.
 | `steps` | no | Override the neutral 4-step "How it works" |
 | `faq` | no | Their own Q&As. Questions on services, towns, hours and quotes are added from the fields above |
 | `heroVideo` | no | `{ src, poster }` short muted clip behind the hero. See "Hero video" |
+| `headline` | no | Big hero headline. Default: "{trade} in {town}" |
+| `headings` | no | `{ services?, reviews?, why?, quote? }` to make section headings personal |
+| `aboutSignature` | no | Who signs `about`, e.g. "Dale Couch, owner" (only as they sign it publicly) |
+| `feature` | no | `{ service, title, body?, points, reviewAuthors }`: one signature service in its own dark section, with quotes from those reviews |
+| `image.stock` | no | `true` for stock photos. Stock photos are never shown as "recent work" and get a note |
 | `map` | no | `{ lat, lng, radiusMiles }` of the town center (not a home address). OpenStreetMap embed, no API key |
 
 The claim link gets `?client_reference_id=<slug>` added when it's a Stripe link, so
@@ -69,45 +74,43 @@ the Stripe payment shows which preview was claimed.
 
 ## Page sections
 
-Claim banner · header · photo hero (rating badge, hours, call/quote/text) · services
-with photos · reviews (only real ones) · why choose us · recent work · how it works ·
-quote form · service area + map · FAQ · claim CTA · footer · mobile Call/Text/Quote bar.
+Claim banner · moving photo hero (brand, headline, rating, hours, call/quote) · services
+(one large, the rest as a list) · signature service (dark, if `feature`) · moving reviews ·
+meet the owner · recent work (own photos only) · how it works (dark) · step-by-step quote
+(dark) · service area graphic · FAQ · big phone number + claim · footer · mobile bar.
 
+Light and dark bands alternate. Headlines use Fraunces, body text Archivo.
 Sections with no data are hidden, and anything derived (why-us points, FAQ answers)
 comes only from config fields: see `lib/derive.ts`. The quote form has no backend:
 it opens a pre-filled text (if `canText`) or email on the visitor's phone. With
 neither, it shows an "[Add your email…]" chip.
 
-## Pull photos and facts from Google
+## Add photos
+
+Use photos the business owns: sent by the owner, or saved by hand from their own
+posts (Facebook, website, their Google Business Profile uploads). **Don't download
+Google Places API photos**: Google's terms don't allow storing them or making videos
+from them.
 
 ```bash
-GOOGLE_PLACES_API_KEY=... npm run photos -- acme-roofing "Acme Roofing, Keller TX"
+npm run add-photos -- acme-roofing path/to/folder
 ```
 
-This looks the business up with the Google Places API (New), saves up to 8 listing
-photos to `public/previews/acme-roofing/`, writes the listing facts and photo credits
-to `google.json` there, and prints a snippet to paste: `rating` (with its Google
-link), `map`, and `photos` with credits. Hours, phone and website are printed as
-comments so you can check them before copying.
-
-- **Key:** in Google Cloud, enable "Places API (New)", create an API key, and
-  restrict it to that API. Google bills per request after the monthly free usage.
-- **Credits:** Google requires showing who took each listing photo, so each photo
-  carries a `credit` that renders on the image.
-- **Customer photos:** photos posted by customers rather than the business are
-  flagged in the snippet. Prefer the owner's own, and swap in their originals once
-  they claim the site.
+This rotates, resizes and compresses every image in the folder to
+`public/previews/acme-roofing/photo-01.webp`, `photo-02.webp`, … and prints the
+`photos` snippet to paste (fill in each `alt`). Copy the rating, hours and phone by
+hand from the listing, with its link as `sourceUrl`.
 
 ## Hero video
 
-Without a video, the hero photo slowly pans and zooms (CSS only, off under reduced
-motion), so it reads as moving.
+Without a video, the hero cross-fades through the first photo and the service photos
+with a slow zoom (CSS only, off under reduced motion), so it reads as moving.
 
 To make a real clip from one of the business's photos with Google's video model
 (Gemini Omni Flash, in the Gemini API):
 
 ```bash
-GEMINI_API_KEY=... npm run video -- acme-roofing                 # uses public/previews/acme-roofing/google-1.jpg
+GEMINI_API_KEY=... npm run video -- acme-roofing                 # uses public/previews/acme-roofing/photo-01.webp
 GEMINI_API_KEY=... npm run video -- acme-roofing path/to/photo.jpg
 ```
 
@@ -123,7 +126,7 @@ The script prints the line to add. Or add your own clip by hand, as a short mute
 mp4 in `public/previews/<slug>/`:
 
 ```ts
-heroVideo: { src: "/previews/acme/hero.mp4", poster: { src: "/previews/acme/google-1.jpg", alt: "…", credit: "Photo: … via Google" } },
+heroVideo: { src: "/previews/acme/hero.mp4", poster: { src: "/previews/acme/photo-01.webp", alt: "…" } },
 ```
 
 The poster loads first (it is the LCP image) and the video plays over it. Visitors
@@ -174,11 +177,11 @@ bringing in paying clients.
   `components/ui/how-it-works.tsx` (ln-dev7/how-it-works-09), `components/ui/faq.tsx`
   (structure of boardui/accordion, on native `<details>`).
   To pull a newer version: `npx shadcn@latest add "https://21st.dev/r/<author>/<name>"`.
-- One small client component (the quote form). Everything else is server-rendered.
-- Motion is one 8px hero rise (transform only, text is never hidden), applied with
-  `motion-safe:`. Under `prefers-reduced-motion` every animation and transition is off.
-- `next/font` (Archivo, `display: optional`), `next/image`, inlined CSS.
-- Local Lighthouse (mobile, simulated): performance 93–98, accessibility 100,
+- One small client component (the step-by-step quote form). Everything else is server-rendered.
+- Motion: hero photo cross-fade, review marquee (pauses on hover/focus), and a
+  transform-only scroll reveal (text is never hidden), all `motion-safe:`. Under `prefers-reduced-motion` every animation and transition is off.
+- `next/font` (Fraunces + Archivo, `display: optional`), `next/image`, inlined CSS.
+- Local Lighthouse (mobile, simulated): performance 92–93, accessibility 100,
   best practices 100.
 
 ## Scripts
@@ -187,7 +190,7 @@ bringing in paying clients.
 | --- | --- |
 | `npm run new <slug>` | New preview from the template |
 | `npm run check` | Validate all configs |
-| `npm run photos -- <slug> "<name, city>"` | Pull Google listing photos + facts |
+| `npm run add-photos -- <slug> <folder>` | Import the owner's photos as webp |
 | `npm run video -- <slug> [photo]` | Make a hero clip from a photo (Gemini API) |
 | `npm run dev` | Local dev server |
 | `npm run lint` | ESLint |

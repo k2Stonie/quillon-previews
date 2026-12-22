@@ -38,6 +38,17 @@ export function validatePreview(file: string, raw: unknown): Preview {
       );
     }
   }
+  if (preview.feature) {
+    const f = preview.feature;
+    if (!preview.services.some((s) => s.title === f.service)) {
+      throw new Error(`previews/${file}.ts: feature.service "${f.service}" must match a services[].title.`);
+    }
+    for (const a of f.reviewAuthors) {
+      if (!preview.reviews.some((r) => r.author === a)) {
+        throw new Error(`previews/${file}.ts: feature.reviewAuthors "${a}" is not a review author in reviews[].`);
+      }
+    }
+  }
   if (!isTemplate && preview.map && preview.map.lat === 0 && preview.map.lng === 0) {
     throw new Error(`previews/${file}.ts: map still has the template's 0,0 coordinates. Set real ones or delete map.`);
   }
