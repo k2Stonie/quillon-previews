@@ -259,6 +259,9 @@ function Services({ p, quoteHref }: { p: Preview; quoteHref: string }) {
                 <span className="w-7 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{String(i + 2).padStart(2, "0")}</span>
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted md:size-20">
                   {s.image && <Image src={s.image.src} alt="" fill sizes="80px" className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-110" />}
+                  {s.image?.credit === "AI illustration" && (
+                    <span className="absolute bottom-1 left-1 rounded bg-black/65 px-1 text-[9px] font-semibold text-white">AI</span>
+                  )}
                 </span>
                 <span className="min-w-0 grow">
                   <span className="font-display block text-xl font-semibold md:text-2xl">{s.title}</span>
@@ -271,7 +274,7 @@ function Services({ p, quoteHref }: { p: Preview; quoteHref: string }) {
         </ul>
       </div>
       {p.services.some((s) => s.image?.stock) && (
-        <p className="mt-6 text-xs text-muted-foreground">Some photos are stock photos, shown until {p.businessName}&apos;s own job photos are added.</p>
+        <p className="mt-6 text-xs text-muted-foreground">Some photos are stock photos or AI illustrations, shown until {p.businessName}&apos;s own job photos are added.</p>
       )}
     </Band>
   );

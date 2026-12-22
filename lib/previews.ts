@@ -1,6 +1,7 @@
 import { registry } from "@/previews/index.generated";
 import type { Preview } from "./schema";
 import { validatePreview } from "./validate";
+import { withAiPhotos } from "./ai-photos";
 
 /**
  * Loads every config in /previews and validates it with zod.
@@ -13,7 +14,7 @@ let cache: Preview[] | null = null;
 
 export function getAllPreviews(): Preview[] {
   if (!cache) {
-    cache = Object.entries(registry).map(([file, raw]) => validatePreview(file, raw));
+    cache = Object.entries(registry).map(([file, raw]) => withAiPhotos(validatePreview(file, raw)));
   }
   return cache;
 }

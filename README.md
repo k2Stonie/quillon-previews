@@ -101,6 +101,24 @@ This rotates, resizes and compresses every image in the folder to
 `photos` snippet to paste (fill in each `alt`). Copy the rating, hours and phone by
 hand from the listing, with its link as `sourceUrl`.
 
+## AI photos for services with no real photo
+
+```bash
+npm run ai-photos -- acme-roofing                        # every service without a real photo
+npm run ai-photos -- acme-roofing "Kitchen Remodeling"   # just one
+```
+
+Makes a realistic illustration per service with Google's Gemini 3.1 Flash Image
+(`GEMINI_API_KEY` in `.env.local`, billing on; about $0.10 per 2K image, no free tier)
+and saves it to `public/previews/<slug>/ai/`. The page picks it up by itself.
+
+- A real photo always wins: services with a non-stock image are skipped, and the
+  page never puts an AI image over one.
+- AI images are labeled "AI illustration" (an "AI" tag on small thumbnails), count
+  as stock, and never show as recent work. The prompt bans people, logos and text.
+- **Look at each one before committing it.** Delete any that looks wrong; `--redo`
+  makes new ones.
+
 ## Hero video
 
 Without a video, the hero cross-fades through the first photo and the service photos
@@ -191,6 +209,7 @@ bringing in paying clients.
 | `npm run new <slug>` | New preview from the template |
 | `npm run check` | Validate all configs |
 | `npm run add-photos -- <slug> <folder>` | Import the owner's photos as webp |
+| `npm run ai-photos -- <slug> ["Service"]` | AI illustrations for services with no real photo |
 | `npm run video -- <slug> [photo]` | Make a hero clip from a photo (Gemini API) |
 | `npm run dev` | Local dev server |
 | `npm run lint` | ESLint |
