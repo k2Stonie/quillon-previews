@@ -28,7 +28,13 @@ export function HeroSection({ eyebrow, title, subtitle, bullets, call, quote, ex
   const first = video?.poster ?? slides[0];
   // Always 4 layers for the 24s loop; repeat photos when there are fewer.
   const layers = !video && slides.length > 1 ? [0, 1, 2, 3].map((i) => slides[i % slides.length]) : [];
-  const credit = first?.credit;
+  const ai = "AI illustration";
+  const hasAi = layers.some((l) => l.credit === ai);
+  const credit = first?.credit
+    ? `${first.credit}${layers.length > 1 ? " and others" : ""}${hasAi && first.credit !== ai ? ", including AI illustrations" : ""}`
+    : hasAi
+      ? "Includes AI illustrations"
+      : undefined;
 
   return (
     <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-black text-white md:min-h-[92svh]">
@@ -111,7 +117,7 @@ export function HeroSection({ eyebrow, title, subtitle, bullets, call, quote, ex
           {badges && <div className="mt-7 flex flex-wrap items-center gap-2">{badges}</div>}
         </div>
       </div>
-      {credit && <p className="absolute right-3 bottom-2 text-[11px] text-white/60">{credit}{layers.length > 1 ? " and others" : ""}</p>}
+      {credit && <p className="absolute right-3 bottom-2 text-[11px] text-white/60">{credit}</p>}
     </section>
   );
 }

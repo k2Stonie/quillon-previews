@@ -289,6 +289,7 @@ function Feature({ p, f, reviews, quoteHref }: { p: Preview; f: FeatureData; rev
         <>
           <Image src={f.svc.image.src} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-40" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#110d0c] via-[#110d0c]/90 to-[#110d0c]/50" aria-hidden="true" />
+          {f.svc.image.credit && <Credit text={`Background: ${f.svc.image.credit}`} />}
         </>
       )}
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 md:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
