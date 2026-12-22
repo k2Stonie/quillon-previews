@@ -19,6 +19,7 @@
 // Billed by Google per image (no free tier for image models). See README.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import sharp from "sharp";
 import { EnvHttpProxyAgent, fetch } from "undici";
 import { aiPhotoFile } from "../lib/ai-photos";
@@ -46,7 +47,7 @@ async function main() {
     console.error(`No previews/${slug}.ts`);
     process.exit(1);
   }
-  const preview = validatePreview(slug, (await import(file)).default);
+  const preview = validatePreview(slug, (await import(pathToFileURL(file).href)).default);
   const dir = join(process.cwd(), "public", "previews", slug, "ai");
   mkdirSync(dir, { recursive: true });
 
