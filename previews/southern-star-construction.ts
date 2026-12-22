@@ -12,6 +12,7 @@ const stock = (file: string, alt: string, by: string) => ({
   src: `/previews/southern-star-construction/${file}.webp`,
   alt,
   credit: `Stock photo: ${by} (Pexels)`,
+  stock: true,
 });
 const GOOGLE = "https://g.page/r/CR1Z_7hj7ylKEAE";
 
@@ -19,7 +20,24 @@ const config = {
   slug: "southern-star-construction",
   businessName: "Southern Star Construction",
   trade: "Remodeling",
-  tagline: "Remodeling done right by a family business in Keller. No job too small: one room, one floor, one bathroom.",
+  headline: "Remodeling done right by a family business in Keller.",
+  tagline: "No job too small: one room, one floor, one bathroom.",
+  headings: {
+    services: "One room or the whole house.",
+    reviews: "What customers say.",
+    why: "Meet Dale and Garrett.",
+    quote: "Tell Dale about your project.",
+  },
+  aboutSignature: "Dale Couch, owner",
+  // Flooring is what the most reviews mention (Cristopher Vint, Ricky Conner).
+  // Points are the flooring types listed on sscllc.net.
+  feature: {
+    service: "Flooring Installation",
+    title: "Floors installed flat, tight and square.",
+    body: "Hardwood, engineered, laminate, carpet, luxury vinyl plank and tile, for homes and for offices and shops.",
+    points: ["Hardwood and engineered", "Laminate and carpet", "Luxury vinyl plank", "Porcelain and ceramic tile"],
+    reviewAuthors: ["Cristopher Vint", "Ricky Conner"],
+  },
   ownerFirstName: "Dale",
   // (888) 450-3373 can't take texts (build.py sms_number), so no Text buttons.
   phone: { display: "(888) 450-3373", tel: "+18884503373", canText: false },

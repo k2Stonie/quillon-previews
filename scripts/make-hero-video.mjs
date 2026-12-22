@@ -3,7 +3,9 @@
 //
 // Turns one of the business's own photos into a short, muted hero clip with
 // Gemini Omni Flash (Google's video model in the Gemini API) and saves it to
-// public/previews/<slug>/hero.mp4. Default photo: public/previews/<slug>/google-1.jpg.
+// public/previews/<slug>/hero.mp4. Default photo: public/previews/<slug>/photo-01.webp (from `npm run add-photos`).
+// Use only the owner's own photos: never Google Places photos (their terms forbid
+// making new content from them).
 //
 // The prompt only moves the camera and adds natural motion. It tells the model
 // not to add people, vehicles, logos or text, so the clip never shows work,
@@ -35,7 +37,7 @@ if (!key) {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "public", "previews", slug);
-const photo = photoArg ?? join(dir, "google-1.jpg");
+const photo = photoArg ?? join(dir, "photo-01.webp");
 if (!existsSync(photo)) {
   console.error(`Photo not found: ${photo}. Run \`npm run photos\` first or pass a photo path.`);
   process.exit(1);
