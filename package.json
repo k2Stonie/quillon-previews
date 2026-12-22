@@ -11,7 +11,8 @@
     "prelint": "node scripts/gen-registry.mjs",
     "lint": "eslint",
     "check": "node scripts/gen-registry.mjs && tsx scripts/check-previews.ts",
-    "new": "node scripts/new-preview.mjs"
+    "new": "node scripts/new-preview.mjs",
+    "photos": "node scripts/fetch-google-photos.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

@@ -17,15 +17,42 @@ type HeroProps = {
   quote: { label: string; href: string };
   badges?: React.ReactNode;
   image?: ImageRef;
+  video?: { src: string; poster: ImageRef };
 };
 
-export function HeroSection({ eyebrow, title, subtitle, call, text, quote, badges, image }: HeroProps) {
+export function HeroSection({ eyebrow, title, subtitle, call, text, quote, badges, image, video }: HeroProps) {
+  // With a clip, its poster is the backdrop (the LCP image); the video plays on
+  // top for motion-safe visitors. Without one, the photo slowly drifts instead.
+  const backdrop = video?.poster ?? image;
   return (
     <section className="relative isolate overflow-hidden bg-zinc-950 text-white">
-      {image ? (
+      {backdrop ? (
         <>
-          <Image src={image.src} alt={image.alt} fill priority sizes="100vw" className="-z-20 object-cover" />
+          <Image
+            src={backdrop.src}
+            alt={backdrop.alt}
+            fill
+            priority
+            sizes="100vw"
+            className={`-z-20 object-cover ${video ? "" : "motion-safe:animate-drift"}`}
+          />
+          {video && (
+            <video
+              src={video.src}
+              poster={video.poster.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden"
+            />
+          )}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-zinc-950/90 via-zinc-950/70 to-zinc-950/30" aria-hidden="true" />
+          {backdrop.credit && (
+            <p className="absolute right-3 bottom-2 text-[11px] text-white/70">{backdrop.credit}</p>
+          )}
         </>
       ) : (
         <div

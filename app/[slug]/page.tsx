@@ -88,6 +88,7 @@ export default async function PreviewPage({ params }: PageProps<"/[slug]">) {
           text={p.phone.canText ? { label: "Or text us a photo of the job", href: smsHref(p) } : undefined}
           quote={{ label: "Get a quote", href: quoteHref }}
           image={heroPhoto}
+          video={p.heroVideo}
           badges={
             <>
               {p.rating && <RatingBadge rating={p.rating} />}
@@ -114,6 +115,7 @@ export default async function PreviewPage({ params }: PageProps<"/[slug]">) {
                     (s.image ? (
                       <div className="relative aspect-[4/3]">
                         <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                        {s.image.credit && <Credit text={s.image.credit} />}
                       </div>
                     ) : (
                       <div className="grid aspect-[4/3] place-items-center bg-muted">
@@ -210,6 +212,7 @@ export default async function PreviewPage({ params }: PageProps<"/[slug]">) {
               {morePhotos.map((ph) => (
                 <li key={ph.src} className="relative aspect-[4/3] overflow-hidden rounded-xl border">
                   <Image src={ph.src} alt={ph.alt} fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover" />
+                  {ph.credit && <Credit text={ph.credit} />}
                 </li>
               ))}
             </ul>
@@ -284,6 +287,10 @@ export default async function PreviewPage({ params }: PageProps<"/[slug]">) {
       <MobileBar p={p} quoteHref={canQuoteForm ? quoteHref : undefined} />
     </div>
   );
+}
+
+function Credit({ text }: { text: string }) {
+  return <p className="absolute right-0 bottom-0 rounded-tl-md bg-black/55 px-1.5 py-0.5 text-[10px] text-white">{text}</p>;
 }
 
 function ClaimBanner({ businessName, href }: { businessName: string; href: string }) {

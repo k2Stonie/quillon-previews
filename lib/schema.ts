@@ -19,6 +19,8 @@ import { z } from "zod";
 const image = z.object({
   src: z.string().min(1),
   alt: z.string().trim().min(1, "every photo needs alt text"),
+  /** Shown on the photo, e.g. "Photo: Nick R. via Google". Required by Google for listing photos. */
+  credit: z.string().trim().min(1).optional(),
 });
 
 const hexColor = z
@@ -133,6 +135,12 @@ export const previewSchema = z.object({
   }),
   /** Path under /public (e.g. "/previews/acme/logo.png") or an https URL. */
   logoUrl: z.string().min(1).optional(),
+  /**
+   * Optional short hero clip (mp4/webm under /public, a few seconds, muted),
+   * e.g. made from one of their photos. The poster is the first frame and is
+   * what loads first. Not shown to visitors who prefer reduced motion.
+   */
+  heroVideo: z.object({ src: z.string().min(1), poster: image }).optional(),
   /** Their own job photos. The first one is the hero background. */
   photos: z.array(image).default([]),
   /** Real public reviews only. Section is hidden when empty. */
