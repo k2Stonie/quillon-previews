@@ -176,6 +176,12 @@ export default async function PreviewPage({ params }: PageProps<"/[slug]">) {
                 ))}
               </ul>
               <div className="space-y-4">
+                {p.aboutPhoto && (
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border">
+                    <Image src={p.aboutPhoto.src} alt={p.aboutPhoto.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover object-[50%_25%]" />
+                    {p.aboutPhoto.credit && <Credit text={p.aboutPhoto.credit} />}
+                  </div>
+                )}
                 {p.about ? (
                   <p className="text-lg leading-relaxed whitespace-pre-line">{p.about}</p>
                 ) : (

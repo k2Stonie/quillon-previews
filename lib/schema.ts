@@ -125,6 +125,8 @@ export const previewSchema = z.object({
       radiusMiles: z.number().min(1).max(200).default(15),
     })
     .optional(),
+  /** Photo of the owner or crew, shown next to the about text. Only with their permission. */
+  aboutPhoto: image.optional(),
   /** Their own words (from their site, Google profile, etc.). Missing → placeholder. */
   about: z.string().trim().min(1).optional(),
   /** e.g. "Mon–Fri 7am–6pm". Missing → placeholder. */
