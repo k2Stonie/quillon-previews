@@ -44,3 +44,7 @@ next-env.d.ts
 /previews/index.generated.ts
 
 !.env.example
+
+# local QA fixtures
+/previews/qa-*.ts
+/public/previews/qa-*/

@@ -38,6 +38,9 @@ export function validatePreview(file: string, raw: unknown): Preview {
       );
     }
   }
+  if (!isTemplate && preview.map && preview.map.lat === 0 && preview.map.lng === 0) {
+    throw new Error(`previews/${file}.ts: map still has the template's 0,0 coordinates. Set real ones or delete map.`);
+  }
   return preview;
 }
 

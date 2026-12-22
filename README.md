@@ -53,9 +53,29 @@ open `/_example`. Its example images won't load, which is expected.
 | `reviews` | no | `{ quote, author, source, sourceUrl, rating? }`. Empty → section hidden |
 | `claimUrl` | no | Stripe Payment Link for this business. Default: `NEXT_PUBLIC_CLAIM_URL` |
 | `placeholders` | no | Extra chips, e.g. `["license #", "insurance info"]` → `[Add your license #]` |
+| `phone.canText` | no | `true` only if their listing says "call or text". Adds Text buttons and a text-based quote form |
+| `ownerFirstName` | no | Only if they use it publicly. Headings become "What Nick can help with", "Get a quote from Nick" |
+| `tagline` | no | Their own one-liner. Default: "{trade} in {city} and nearby towns." |
+| `rating` | no | `{ value, count, source, sourceUrl }` copied from the listing it links to. Hero badge + reviews header |
+| `services[].image` | no | Photo per service card. If any card has one, the others show an "[Add a photo]" chip |
+| `highlights` | no | "Why choose us" points their own site states. Empty → derived from rating, towns, hours, texting |
+| `steps` | no | Override the neutral 4-step "How it works" |
+| `faq` | no | Their own Q&As. Questions on services, towns, hours and quotes are added from the fields above |
+| `map` | no | `{ lat, lng, radiusMiles }` of the town center (not a home address). OpenStreetMap embed, no API key |
 
 The claim link gets `?client_reference_id=<slug>` added when it's a Stripe link, so
 the Stripe payment shows which preview was claimed.
+
+## Page sections
+
+Claim banner · header · photo hero (rating badge, hours, call/quote/text) · services
+with photos · reviews (only real ones) · why choose us · recent work · how it works ·
+quote form · service area + map · FAQ · claim CTA · footer · mobile Call/Text/Quote bar.
+
+Sections with no data are hidden, and anything derived (why-us points, FAQ answers)
+comes only from config fields: see `lib/derive.ts`. The quote form has no backend:
+it opens a pre-filled text (if `canText`) or email on the visitor's phone. With
+neither, it shows an "[Add your email…]" chip.
 
 ## Take a preview down
 
@@ -98,13 +118,15 @@ bringing in paying clients.
 - 21st.dev components, adapted by hand (the registry isn't reachable from the build
   container), with credits in each file: `components/ui/hero-section.tsx`
   (n38693842/hero-section-1), `components/ui/testimonial.tsx` (ncdai/testimonial-2),
-  `components/ui/cta-section.tsx` + `button.tsx` (shadcndesign/cta-section-1).
+  `components/ui/cta-section.tsx` + `button.tsx` (shadcndesign/cta-section-1),
+  `components/ui/how-it-works.tsx` (ln-dev7/how-it-works-09), `components/ui/faq.tsx`
+  (structure of boardui/accordion, on native `<details>`).
   To pull a newer version: `npx shadcn@latest add "https://21st.dev/r/<author>/<name>"`.
-- No client components: the page ships no JS of its own, only the Next.js runtime.
+- One small client component (the quote form). Everything else is server-rendered.
 - Motion is one 8px hero rise (transform only, text is never hidden), applied with
   `motion-safe:`. Under `prefers-reduced-motion` every animation and transition is off.
 - `next/font` (Archivo, `display: optional`), `next/image`, inlined CSS.
-- Local Lighthouse (mobile, simulated): performance 92–96, accessibility 100,
+- Local Lighthouse (mobile, simulated): performance 93–98, accessibility 100,
   best practices 100.
 
 ## Scripts
